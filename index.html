@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promise Day - Will You Hug Me?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffcce6, #ff99cc, #ff66b2);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.3);
+            padding: 30px;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.5s ease;
+        }
+        
+        .container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .question-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #ff3399;
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #ff0066;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+        }
+        
+        .hug-options, .promise-options, .kiss-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .option-btn {
+            background: linear-gradient(to right, #ff66b2, #ff3399);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 51, 153, 0.3);
+            font-weight: 600;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 51, 153, 0.4);
+            background: linear-gradient(to right, #ff3399, #ff0066);
+        }
+        
+        .option-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .yes-no-buttons {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .yes-btn, .no-btn {
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        
+        .yes-btn {
+            background: linear-gradient(to right, #66ff66, #33cc33);
+            color: white;
+            box-shadow: 0 5px 15px rgba(51, 204, 51, 0.4);
+        }
+        
+        .no-btn {
+            background: linear-gradient(to right, #ff6666, #ff3333);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 51, 51, 0.4);
+            position: relative;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .checkbox-option {
+            background-color: #ffe6f2;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .checkbox-option:hover {
+            background-color: #ffccdd;
+            transform: translateY(-3px);
+        }
+        
+        .checkbox-option.selected {
+            background-color: #ff99c8;
+            border-color: #ff3399;
+        }
+        
+        .checkbox-option input {
+            margin-right: 10px;
+            transform: scale(1.3);
+        }
+        
+        .final-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #todo-list {
+            width: 100%;
+            background-color: #fff0f7;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: inset 0 0 10px rgba(255, 51, 153, 0.1);
+            text-align: left;
+        }
+        
+        .todo-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #ff99cc;
+            color: #660033;
+            font-size: 1.1rem;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .heart-icon {
+            color: #ff3399;
+            margin-right: 10px;
+        }
+        
+        #final-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 20px 0;
+            border: 5px solid #ff99cc;
+            box-shadow: 0 10px 20px rgba(255, 51, 153, 0.3);
+        }
+        
+        .music-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+        
+        .music-control i {
+            font-size: 24px;
+            color: #ff3399;
+        }
+        
+        /* Heart balloons */
+        .heart-balloon {
+            position: absolute;
+            color: #ff3399;
+            font-size: 24px;
+            z-index: 1;
+            opacity: 0.7;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #ffe6f2;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #ff66b2, #ff3399);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .move-away {
+            animation: moveAway 0.5s ease forwards;
+        }
+        
+        @keyframes moveAway {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(100vw); opacity: 0; }
+        }
+        
+        .back-btn {
+            background-color: #ffccdd;
+            color: #ff3399;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background-color: #ff99bb;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .yes-no-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background heart balloons -->
+    <div id="balloons-container"></div>
+    
+    <!-- Music control -->
+    <div class="music-control" id="musicControl">
+        <i class="fas fa-volume-up"></i>
+    </div>
+    
+    <!-- Main container -->
+    <div class="container">
+        <!-- Progress bar -->
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <!-- Screen 1: Initial question -->
+        <div id="screen1" class="question-screen">
+            <h1>Will you hug me?</h1>
+            <div class="yes-no-buttons">
+                <button class="yes-btn" id="yesBtn1">Yes</button>
+                <button class="no-btn" id="noBtn1">No</button>
+            </div>
+        </div>
+        
+        <!-- Screen 2: Hug options -->
+        <div id="screen2" class="question-screen hidden">
+            <h2>Choose your hug option:</h2>
+            <div class="hug-options">
+                <button class="option-btn hug-option" data-value="1-minute hug">1-minute hug</button>
+                <button class="option-btn hug-option" data-value="1-hour hug">1-hour hug</button>
+                <button class="option-btn hug-option" data-value="All-night warm hug">All-night warm hug</button>
+            </div>
+            <button class="back-btn" id="backBtn2">Back</button>
+        </div>
+        
+        <!-- Screen 3: Promise Day question -->
+        <div id="screen3" class="question-screen hidden">
+            <h2>Promise Day! What promise do you want me to make?</h2>
+            <div class="promise-options">
+                <button class="option-btn promise-option" data-value="Hold my hand promise">Hold my hand—not everyone leaves. I'll always care for you, always make you smile, and always love you.</button>
+                <button class="option-btn promise-option" data-value="Ego and attitude promise">Show you ego and attitude but will love you always.</button>
+            </div>
+            <button class="back-btn" id="backBtn3">Back</button>
+        </div>
+        
+        <!-- Screen 4: Your promise question -->
+        <div id="screen4" class="question-screen hidden">
+            <h2>What promise will you make?</h2>
+            <div class="promise-options">
+                <button class="option-btn your-promise-option" data-value="Always care promise">I will always care for you no matter what, I won't leave you, I will study well, and get used to caring even if it's tough.</button>
+                <button class="option-btn your-promise-option" data-value="Don't know promise">I don't know, I will leave you.</button>
+            </div>
+            <button class="back-btn" id="backBtn4">Back</button>
+        </div>
+        
+        <!-- Screen 5: Teddy LDR question -->
+        <div id="screen5" class="question-screen hidden">
+            <h2>Since it's Teddy and we're in LDR, I'm not there...</h2>
+            <div class="promise-options">
+                <button class="option-btn teddy-option" data-value="Hug my soft toy">Will you hug my soft toy that I gave you and sleep?</button>
+                <button class="option-btn teddy-option" data-value="Hug your soft toys">Will you hug your soft toys?</button>
+            </div>
+            <button class="back-btn" id="backBtn5">Back</button>
+        </div>
+        
+        <!-- Screen 6: For me LDR question -->
+        <div id="screen6" class="question-screen hidden">
+            <h2>For me also hug since it's LDR...</h2>
+            <div class="promise-options">
+                <button class="option-btn ldr-option" data-value="Hug your clothes">Should I hug your bra and panties and sleep in the dohar you gave me?</button>
+                <button class="option-btn ldr-option" data-value="Sleep normally">Sleep normally like I do every day 🥰</button>
+            </div>
+            <button class="back-btn" id="backBtn6">Back</button>
+        </div>
+        
+        <!-- Screen 7: Do you want my kisses -->
+        <div id="screen7" class="question-screen hidden">
+            <h2>Do you want my kisses?</h2>
+            <div class="yes-no-buttons">
+                <button class="yes-btn" id="yesBtn7">Yes</button>
+                <button class="no-btn" id="noBtn7">No</button>
+            </div>
+            <button class="back-btn" id="backBtn7">Back</button>
+        </div>
+        
+        <!-- Screen 8: Where do you want kisses -->
+        <div id="screen8" class="question-screen hidden">
+            <h2>Where do you want kisses? (Select up to 3)</h2>
+            <div class="checkbox-group" id="kiss-checkboxes1">
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Armpits">
+                    <span>Armpits</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Nipples">
+                    <span>Nipples</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Shishi">
+                    <span>Shishi</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Ear">
+                    <span>Ear</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Inner thighs">
+                    <span>Inner thighs</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-location" value="Chin">
+                    <span>Chin</span>
+                </label>
+            </div>
+            <button class="option-btn" id="nextBtn8">Next</button>
+            <button class="back-btn" id="backBtn8">Back</button>
+        </div>
+        
+        <!-- Screen 9: Do you want to kiss me -->
+        <div id="screen9" class="question-screen hidden">
+            <h2>Do you want to kiss me?</h2>
+            <div class="yes-no-buttons">
+                <button class="yes-btn" id="yesBtn9">Yes</button>
+            </div>
+            <button class="back-btn" id="backBtn9">Back</button>
+        </div>
+        
+        <!-- Screen 10: Where do you want to kiss me -->
+        <div id="screen10" class="question-screen hidden">
+            <h2>Where do you want to kiss me? (Select up to 4)</h2>
+            <div class="checkbox-group" id="kiss-checkboxes2">
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Nipples">
+                    <span>Nipples</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Pipi">
+                    <span>Pipi</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Balls">
+                    <span>Balls</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Armpits">
+                    <span>Armpits</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Tongue">
+                    <span>Tongue</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="kiss-me-location" value="Inner thighs">
+                    <span>Inner thighs</span>
+                </label>
+            </div>
+            <button class="option-btn" id="nextBtn10">See Results</button>
+            <button class="back-btn" id="backBtn10">Back</button>
+        </div>
+        
+        <!-- Screen 11: Final To-Do List -->
+        <div id="screen11" class="question-screen hidden final-screen">
+            <h2>Our Promise Day To-Do List</h2>
+            <img id="final-image" src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Romantic couple image">
+            <div id="todo-list">
+                <!-- To-do items will be inserted here -->
+            </div>
+            <button class="option-btn" id="restartBtn">Start Over</button>
+        </div>
+    </div>
+    
+    <!-- Audio for romantic music -->
+    <audio id="romanticMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-sunset-687.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <script>
+        // Store user's answers
+        const userAnswers = {
+            hugOption: '',
+            promiseForMe: '',
+            promiseForYou: '',
+            teddyOption: '',
+            ldrOption: '',
+            kissLocations: [],
+            kissMeLocations: []
+        };
+        
+        // DOM elements
+        const screens = document.querySelectorAll('.question-screen');
+        const progressBar = document.getElementById('progress');
+        const musicControl = document.getElementById('musicControl');
+        const romanticMusic = document.getElementById('romanticMusic');
+        const balloonsContainer = document.getElementById('balloons-container');
+        
+        // Current screen index
+        let currentScreen = 1;
+        
+        // Create heart balloons
+        function createBalloons() {
+            const balloonCount = 15;
+            
+            for (let i = 0; i < balloonCount; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'heart-balloon';
+                balloon.innerHTML = '<i class="fas fa-heart"></i>';
+                
+                // Random properties
+                const size = Math.random() * 30 + 20;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 20;
+                const color = `hsl(${Math.random() * 30 + 330}, 100%, 65%)`;
+                
+                balloon.style.fontSize = `${size}px`;
+                balloon.style.left = `${left}%`;
+                balloon.style.animationDelay = `${delay}s`;
+                balloon.style.animationDuration = `${duration}s`;
+                balloon.style.color = color;
+                
+                balloonsContainer.appendChild(balloon);
+            }
+        }
+        
+        // Show screen
+        function showScreen(screenNumber) {
+            // Hide all screens
+            screens.forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            
+            // Show the target screen
+            document.getElementById(`screen${screenNumber}`).classList.remove('hidden');
+            
+            // Update progress bar
+            const progressPercentage = ((screenNumber - 1) / 10) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            // Update current screen
+            currentScreen = screenNumber;
+        }
+        
+        // Move button away when trying to click "No"
+        function setupNoButton(buttonId, nextScreen) {
+            const noButton = document.getElementById(buttonId);
+            
+            noButton.addEventListener('mouseover', function() {
+                // Move button randomly when hovered
+                const x = Math.random() * 80 - 40;
+                const y = Math.random() * 80 - 40;
+                
+                noButton.style.transform = `translate(${x}px, ${y}px)`;
+            });
+            
+            noButton.addEventListener('click', function() {
+                // If somehow clicked, move it away
+                noButton.classList.add('move-away');
+                
+                // After animation, remove the button
+                setTimeout(() => {
+                    noButton.style.display = 'none';
+                }, 500);
+            });
+        }
+        
+        // Setup checkbox limits
+        function setupCheckboxLimit(containerId, maxSelections, answerKey) {
+            const checkboxes = document.querySelectorAll(`#${containerId} input[type="checkbox"]`);
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const selectedCheckboxes = document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`);
+                    
+                    // If exceeding max, uncheck the last one
+                    if (selectedCheckboxes.length > maxSelections) {
+                        this.checked = false;
+                        return;
+                    }
+                    
+                    // Update visual selection state
+                    const parent = this.closest('.checkbox-option');
+                    if (this.checked) {
+                        parent.classList.add('selected');
+                    } else {
+                        parent.classList.remove('selected');
+                    }
+                    
+                    // Update answer in userAnswers
+                    userAnswers[answerKey] = Array.from(selectedCheckboxes).map(cb => cb.value);
+                });
+            });
+        }
+        
+        // Build final to-do list
+        function buildTodoList() {
+            const todoList = document.getElementById('todo-list');
+            todoList.innerHTML = '';
+            
+            // Add all answers to the to-do list
+            const todos = [
+                { icon: 'fa-heart', text: `Hug: ${userAnswers.hugOption}` },
+                { icon: 'fa-hand-holding-heart', text: `Promise for me: ${userAnswers.promiseForMe}` },
+                { icon: 'fa-heart-circle-check', text: `My promise: ${userAnswers.promiseForYou}` },
+                { icon: 'fa-stuffed-toy', text: `Teddy: ${userAnswers.teddyOption}` },
+                { icon: 'fa-bed', text: `LDR sleep: ${userAnswers.ldrOption}` }
+            ];
+            
+            // Add kiss locations if any
+            if (userAnswers.kissLocations.length > 0) {
+                todos.push({ 
+                    icon: 'fa-kiss-wink-heart', 
+                    text: `Kiss me on: ${userAnswers.kissLocations.join(', ')}` 
+                });
+            }
+            
+            // Add kiss me locations if any
+            if (userAnswers.kissMeLocations.length > 0) {
+                todos.push({ 
+                    icon: 'fa-face-kiss', 
+                    text: `Kiss you on: ${userAnswers.kissMeLocations.join(', ')}` 
+                });
+            }
+            
+            // Add each todo item to the list
+            todos.forEach(todo => {
+                const todoItem = document.createElement('div');
+                todoItem.className = 'todo-item';
+                todoItem.innerHTML = `<i class="fas heart-icon ${todo.icon}"></i> ${todo.text}`;
+                todoList.appendChild(todoItem);
+            });
+        }
+        
+        // Initialize the app
+        function init() {
+            // Create background balloons
+            createBalloons();
+            
+            // Start with screen 1
+            showScreen(1);
+            
+            // Setup music control
+            let musicPlaying = true;
+            musicControl.addEventListener('click', function() {
+                if (musicPlaying) {
+                    romanticMusic.pause();
+                    musicControl.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                } else {
+                    romanticMusic.play();
+                    musicControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                }
+                musicPlaying = !musicPlaying;
+            });
+            
+            // Try to autoplay music with user interaction
+            document.addEventListener('click', function initMusic() {
+                romanticMusic.play().then(() => {
+                    // Music started successfully
+                }).catch(error => {
+                    // Autoplay was prevented, will play on user interaction
+                });
+                document.removeEventListener('click', initMusic);
+            });
+            
+            // Screen 1: Yes/No buttons
+            document.getElementById('yesBtn1').addEventListener('click', () => showScreen(2));
+            setupNoButton('noBtn1', 2);
+            
+            // Screen 2: Hug options
+            document.querySelectorAll('.hug-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userAnswers.hugOption = this.getAttribute('data-value');
+                    showScreen(3);
+                });
+            });
+            
+            // Back button for screen 2
+            document.getElementById('backBtn2').addEventListener('click', () => showScreen(1));
+            
+            // Screen 3: Promise options for me
+            document.querySelectorAll('.promise-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userAnswers.promiseForMe = this.getAttribute('data-value');
+                    showScreen(4);
+                });
+            });
+            
+            // Back button for screen 3
+            document.getElementById('backBtn3').addEventListener('click', () => showScreen(2));
+            
+            // Screen 4: Your promise options
+            document.querySelectorAll('.your-promise-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userAnswers.promiseForYou = this.getAttribute('data-value');
+                    showScreen(5);
+                });
+            });
+            
+            // Back button for screen 4
+            document.getElementById('backBtn4').addEventListener('click', () => showScreen(3));
+            
+            // Screen 5: Teddy options
+            document.querySelectorAll('.teddy-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userAnswers.teddyOption = this.getAttribute('data-value');
+                    showScreen(6);
+                });
+            });
+            
+            // Back button for screen 5
+            document.getElementById('backBtn5').addEventListener('click', () => showScreen(4));
+            
+            // Screen 6: LDR options
+            document.querySelectorAll('.ldr-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userAnswers.ldrOption = this.getAttribute('data-value');
+                    showScreen(7);
+                });
+            });
+            
+            // Back button for screen 6
+            document.getElementById('backBtn6').addEventListener('click', () => showScreen(5));
+            
+            // Screen 7: Kisses yes/no
+            document.getElementById('yesBtn7').addEventListener('click', () => showScreen(8));
+            setupNoButton('noBtn7', 8);
+            
+            // Back button for screen 7
+            document.getElementById('backBtn7').addEventListener('click', () => showScreen(6));
+            
+            // Screen 8: Kiss locations
+            setupCheckboxLimit('kiss-checkboxes1', 3, 'kissLocations');
+            document.getElementById('nextBtn8').addEventListener('click', () => {
+                // Make sure at least one is selected
+                if (userAnswers.kissLocations.length === 0) {
+                    alert('Please select at least one kiss location');
+                    return;
+                }
+                showScreen(9);
+            });
+            
+            // Back button for screen 8
+            document.getElementById('backBtn8').addEventListener('click', () => showScreen(7));
+            
+            // Screen 9: Kiss me yes
+            document.getElementById('yesBtn9').addEventListener('click', () => showScreen(10));
+            
+            // Back button for screen 9
+            document.getElementById('backBtn9').addEventListener('click', () => showScreen(8));
+            
+            // Screen 10: Kiss me locations
+            setupCheckboxLimit('kiss-checkboxes2', 4, 'kissMeLocations');
+            document.getElementById('nextBtn10').addEventListener('click', () => {
+                // Make sure at least one is selected
+                if (userAnswers.kissMeLocations.length === 0) {
+                    alert('Please select at least one location to kiss me');
+                    return;
+                }
+                
+                // Build final to-do list
+                buildTodoList();
+                
+                // Show final screen
+                showScreen(11);
+            });
+            
+            // Back button for screen 10
+            document.getElementById('backBtn10').addEventListener('click', () => showScreen(9));
+            
+            // Screen 11: Restart button
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                // Reset user answers
+                Object.keys(userAnswers).forEach(key => {
+                    if (Array.isArray(userAnswers[key])) {
+                        userAnswers[key] = [];
+                    } else {
+                        userAnswers[key] = '';
+                    }
+                });
+                
+                // Reset checkboxes
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                    cb.closest('.checkbox-option').classList.remove('selected');
+                });
+                
+                // Reset "No" buttons
+                document.querySelectorAll('.no-btn').forEach(btn => {
+                    btn.classList.remove('move-away');
+                    btn.style.display = 'block';
+                    btn.style.transform = 'none';
+                });
+                
+                // Go back to screen 1
+                showScreen(1);
+            });
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
